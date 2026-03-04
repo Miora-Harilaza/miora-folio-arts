@@ -72,20 +72,7 @@ export default function HeroSection() {
           </motion.div>
 
           <motion.div variants={fadeUp} className="flex items-center gap-5">
-            {[
-              { icon: Github, href: "#", label: "GitHub" },
-              { icon: Linkedin, href: "#", label: "LinkedIn" },
-              { icon: Twitter, href: "#", label: "Twitter" },
-            ].map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={label}
-                className="w-10 h-10 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-              >
-                <Icon size={18} />
-              </a>
-            ))}
+          
           </motion.div>
         </motion.div>
 
@@ -110,7 +97,7 @@ export default function HeroSection() {
               className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-primary/30 glow-primary"
             >
               <img
-                src={avatarImg}
+                src={'ll.jpg'}
                 alt="Miora Harilaza"
                 className="w-full h-full object-cover"
               />
@@ -140,18 +127,7 @@ export default function HeroSection() {
       </div>
 
       {/* Scroll indicator */}
-      <motion.a
-        href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground text-xs"
-      >
-        <span>Scroll</span>
-        <motion.div animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
-          <ArrowDown size={16} />
-        </motion.div>
-      </motion.a>
+
     </section>
   );
 }
