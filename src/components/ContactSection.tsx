@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
 
 const contactInfo = [
-  { icon: Mail, label: "Email", value: "miora.harilaza@email.com" },
-  { icon: Phone, label: "Téléphone", value: "+261 34 XX XX XX" },
+  { icon: Mail, label: "Email", value: "mioramh@gmail.com" },
+  { icon: Phone, label: "Téléphone", value: "+261 38 83 371 22" },
   { icon: MapPin, label: "Localisation", value: "Madagascar" },
 ];
 

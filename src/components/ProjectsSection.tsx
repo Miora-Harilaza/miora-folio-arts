@@ -1,127 +1,367 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { ExternalLink, Github, ArrowUpRight } from "lucide-react";
-import stockImg from "@/assets/project-stock.jpg";
-import designImg from "@/assets/project-design.jpg";
+import { useRef, useState } from "react";
+import { ExternalLink, Globe, Sparkles, Eye, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
-const projects = [
+const websites = [
   {
-    title: "Logiciel de Gestion de Stock",
-    description:
-      "Application complète de gestion d'inventaire avec interface moderne, système CRUD complet et architecture MVC robuste. Gestion des entrées/sorties, alertes de stock et rapports.",
-    image: stockImg,
-    tags: ["C#", "SQL Server", "MVC", "WinForms"],
-    category: "Développement",
-    color: "hsl(270 80% 65%)",
-    highlights: ["Architecture MVC", "CRUD complet", "Interface moderne", "Base de données"],
+    title: "Scolarisation Madagascar",
+    url: "https://www.scolarisation-madagascar.org/",
+    description: "Plateforme éducative pour l'accès à l'éducation",
+    category: "Éducation"
   },
   {
-    title: "Projets Graphiques & Visuels",
-    description:
-      "Collection de créations graphiques professionnelles : flyers, brochures, supports marketing et identités de marque. Design percutant adapté aux objectifs de communication.",
-    image: designImg,
-    tags: ["Photoshop", "Branding", "Print", "Marketing"],
-    category: "Design",
-    color: "hsl(186 100% 50%)",
-    highlights: ["Flyers & Brochures", "Brand Identity", "Supports marketing", "Print & Digital"],
+    title: "Denkey Front",
+    url: "https://goldenkey-front.vercel.app",
+    description: "Application web moderne et responsive",
+    category: "Application"
   },
+];
+
+const designs = [
+  { src: "/design/1.jpg", title: "Motion Design", category: "Graphisme", description: "Identité visuelle complète pour une marque moderne" },
+  { src: "/design/2.jpg", title: "UI/UX Design", category: "Interface", description: "Design graphique" },
+  { src: "/design/3.jpg", title: "Motion Design", category: "Animation", description: "Animation graphique et motion design créatif" },
+  { src: "/design/4.png", title: "Motion design", category: "Maquette", description: "Design graphique" },
+  { src: "/design/5.png", title: "Illustration", category: "Création", description: "Illustration numérique originale" },
 ];
 
 export default function ProjectsSection() {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.3,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15,
+      },
+    },
+  };
+
+  const openLightbox = (index) => {
+    setCurrentIndex(index);
+    setSelectedImage(designs[index]);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    setSelectedImage(null);
+    document.body.style.overflow = 'unset';
+  };
+
+  const nextImage = (e) => {
+    e.stopPropagation();
+    const newIndex = (currentIndex + 1) % designs.length;
+    setCurrentIndex(newIndex);
+    setSelectedImage(designs[newIndex]);
+  };
+
+  const prevImage = (e) => {
+    e.stopPropagation();
+    const newIndex = (currentIndex - 1 + designs.length) % designs.length;
+    setCurrentIndex(newIndex);
+    setSelectedImage(designs[newIndex]);
+  };
 
   return (
-    <section id="projects" className="section-padding bg-secondary/30">
-      <div className="max-w-6xl mx-auto" ref={ref}>
+    <section id="projects" className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      {/* Éléments de fond décoratifs */}
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute top-40 left-20 w-72 h-72 bg-primary/5 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-40 right-20 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl animate-pulse delay-1000" />
+      </div>
+
+      <div className="max-w-7xl mx-auto" ref={ref}>
+        {/* En-tête avec design amélioré */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-16"
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="text-center mb-20"
         >
-          <span className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
-            Projets
-          </span>
-          <h2 className="font-display text-3xl md:text-4xl font-bold">
-            Mes réalisations
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={inView ? { scale: 1, opacity: 1 } : {}}
+            transition={{ delay: 0.2 }}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-primary/10 to-primary/5 px-4 py-2 rounded-full mb-6"
+          >
+            <Sparkles size={18} className="text-primary" />
+            <span className="text-sm font-medium text-primary">
+              Portfolio & Créations
+            </span>
+          </motion.div>
+
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+              Mes Projets & Designs
+            </span>
           </h2>
-          <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-            Un aperçu de mes projets les plus représentatifs
+
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            Découvrez une sélection de mes réalisations web et graphiques,
+            alliant créativité et expertise technique
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {projects.map((project, i) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, y: 40 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: i * 0.2 }}
-              className="card-glass rounded-3xl overflow-hidden group hover:border-primary/30 transition-all duration-500"
-            >
-              {/* Image */}
-              <div className="relative overflow-hidden h-52">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+        {/* Section Sites Web */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate={inView ? "visible" : "hidden"}
+          className="mb-20"
+        >
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-3 bg-primary/10 rounded-xl">
+              <Globe className="text-primary" size={24} />
+            </div>
+            <h3 className="text-2xl font-semibold">
+              Sites Web Réalisés
+            </h3>
+          </div>
 
-                {/* Category badge */}
-                <span
-                  className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold"
-                  style={{ background: `${project.color}20`, color: project.color, border: `1px solid ${project.color}30` }}
-                >
-                  {project.category}
-                </span>
-
-                {/* Hover overlay */}
-                <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <button className="w-10 h-10 rounded-full bg-foreground/10 backdrop-blur-sm flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
-                    <Github size={18} />
-                  </button>
-                  <button className="w-10 h-10 rounded-full bg-foreground/10 backdrop-blur-sm flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
-                    <ExternalLink size={18} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="font-display font-bold text-lg leading-tight">{project.title}</h3>
-                  <ArrowUpRight
-                    size={18}
-                    className="text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-1"
-                  />
-                </div>
-
-                <p className="text-muted-foreground text-sm leading-relaxed mb-5">{project.description}</p>
-
-                {/* Highlights */}
-                <div className="grid grid-cols-2 gap-2 mb-5">
-                  {project.highlights.map((h) => (
-                    <div key={h} className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: project.color }} />
-                      {h}
+          <div className="grid lg:grid-cols-2 gap-6">
+            {websites.map((site, i) => (
+              <motion.div
+                key={site.title}
+                variants={itemVariants}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                className="group relative"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-blue-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                <div className="relative bg-white dark:bg-gray-900/50 backdrop-blur-sm border border-gray-200 dark:border-gray-800 rounded-2xl p-6 hover:border-primary/30 transition-all duration-300">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
+                        <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">
+                          {site.category}
+                        </span>
+                      </div>
+                      <h4 className="text-xl font-bold">{site.title}</h4>
+                      <p className="text-muted-foreground text-sm">
+                        {site.description}
+                      </p>
+                      <p className="text-xs text-muted-foreground/70 font-mono">
+                        {site.url.replace('https://', '')}
+                      </p>
                     </div>
-                  ))}
+
+                    <motion.a
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors whitespace-nowrap"
+                    >
+                      <span>Visiter</span>
+                      <ExternalLink size={16} />
+                    </motion.a>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Section Designs */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate={inView ? "visible" : "hidden"}
+        >
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-3 bg-purple-500/10 rounded-xl">
+              <Eye className="text-purple-500" size={24} />
+            </div>
+            <h3 className="text-2xl font-semibold">
+              Créations Graphiques
+            </h3>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {designs.map((design, i) => (
+              <motion.div
+                key={design.src}
+                variants={itemVariants}
+                className="group relative cursor-pointer"
+                onClick={() => openLightbox(i)}
+                whileHover={{ scale: 1.02 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800">
+                  <motion.img
+                    src={design.src}
+                    alt={design.title}
+                    className="w-full h-full object-cover"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ duration: 0.4 }}
+                  />
+                  
+                  {/* Overlay au survol avec icône de zoom */}
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    whileHover={{ opacity: 1 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute inset-0 bg-black/50 flex items-center justify-center"
+                  >
+                    <motion.div
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      whileHover={{ scale: 1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      className="bg-white/20 backdrop-blur-sm p-3 rounded-full"
+                    >
+                      <ZoomIn className="text-white" size={30} />
+                    </motion.div>
+                  </motion.div>
+
+                  {/* Badge de catégorie */}
+                  <div className="absolute top-4 left-4">
+                    <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-xs font-medium rounded-full shadow-lg">
+                      {design.category}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="px-3 py-1 rounded-full bg-secondary text-muted-foreground text-xs font-medium">
-                      {tag}
+                {/* Titre sous l'image */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                  className="mt-3 text-center"
+                >
+                  <h4 className="font-medium">{design.title}</h4>
+                </motion.div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Lightbox avec animations */}
+        <AnimatePresence>
+          {selectedImage && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl"
+              onClick={closeLightbox}
+            >
+              {/* Bouton fermer */}
+              <motion.button
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+                transition={{ delay: 0.2 }}
+                onClick={closeLightbox}
+                className="absolute top-6 right-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+              >
+                <X size={24} />
+              </motion.button>
+
+              {/* Navigation flèches */}
+              <motion.button
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ delay: 0.2 }}
+                onClick={prevImage}
+                className="absolute left-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+              >
+                <ChevronLeft size={24} />
+              </motion.button>
+
+              <motion.button
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ delay: 0.2 }}
+                onClick={nextImage}
+                className="absolute right-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+              >
+                <ChevronRight size={24} />
+              </motion.button>
+
+              {/* Image principale avec animation */}
+              <motion.div
+                key={selectedImage.src}
+                initial={{ opacity: 0, scale: 0.7, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.7, y: -20 }}
+                transition={{ 
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 25,
+                  delay: 0.1
+                }}
+                className="relative max-w-6xl max-h-[80vh] mx-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <motion.img
+                  src={selectedImage.src}
+                  alt={selectedImage.title}
+                  className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
+                  layoutId={`image-${currentIndex}`}
+                />
+
+                {/* Informations de l'image */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg"
+                >
+                  <h3 className="text-2xl font-bold mb-1">{selectedImage.title}</h3>
+                  <p className="text-sm text-gray-200">{selectedImage.description}</p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="px-3 py-1 bg-purple-500/30 backdrop-blur-sm text-xs font-medium rounded-full">
+                      {selectedImage.category}
                     </span>
-                  ))}
-                </div>
-              </div>
+                    <span className="text-xs text-gray-300">
+                      {currentIndex + 1} / {designs.length}
+                    </span>
+                  </div>
+                </motion.div>
+              </motion.div>
             </motion.div>
-          ))}
-        </div>
+          )}
+        </AnimatePresence>
+
+        {/* Lien vers plus de projets */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={inView ? { opacity: 1 } : {}}
+          transition={{ delay: 1 }}
+          className="text-center mt-16"
+        >
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="inline-flex items-center gap-2 px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-full font-medium hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
+          >
+            Voir tous les projets
+            <ExternalLink size={18} />
+          </motion.button>
+        </motion.div>
       </div>
     </section>
   );
