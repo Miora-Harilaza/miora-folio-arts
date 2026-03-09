@@ -1,7 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { ExternalLink, Globe, Sparkles, Eye, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { 
+  ExternalLink, Globe, Sparkles, Eye, X, 
+  ChevronLeft, ChevronRight, ZoomIn, Download,
+  Check, Share2 
+} from "lucide-react";
 
 const websites = [
   {
@@ -12,17 +16,17 @@ const websites = [
   },
   {
     title: "Denkey Front",
-    url: "https://goldenkey-front.vercel.app",
+    url: "https://denkey-front.vercel.app",
     description: "Application web moderne et responsive",
     category: "Application"
   },
 ];
 
 const designs = [
-  { src: "/design/1.jpg", title: "Motion Design", category: "Graphisme", description: "Identité visuelle complète pour une marque moderne" },
-  { src: "/design/2.jpg", title: "UI/UX Design", category: "Interface", description: "Design graphique" },
+  { src: "/design/1.jpg", title: "Brand Identity", category: "Graphisme", description: "Identité visuelle complète pour une marque moderne" },
+  { src: "/design/2.jpg", title: "UI/UX Design", category: "Interface", description: "Design d'interface utilisateur pour application mobile" },
   { src: "/design/3.jpg", title: "Motion Design", category: "Animation", description: "Animation graphique et motion design créatif" },
-  { src: "/design/4.png", title: "Motion design", category: "Maquette", description: "Design graphique" },
+  { src: "/design/4.png", title: "Web Design", category: "Maquette", description: "Maquette de site web responsive" },
   { src: "/design/5.png", title: "Illustration", category: "Création", description: "Illustration numérique originale" },
 ];
 
@@ -31,6 +35,7 @@ export default function ProjectsSection() {
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [downloadStatus, setDownloadStatus] = useState({ loading: false, success: false });
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -60,11 +65,13 @@ export default function ProjectsSection() {
     setCurrentIndex(index);
     setSelectedImage(designs[index]);
     document.body.style.overflow = 'hidden';
+    setDownloadStatus({ loading: false, success: false });
   };
 
   const closeLightbox = () => {
     setSelectedImage(null);
     document.body.style.overflow = 'unset';
+    setDownloadStatus({ loading: false, success: false });
   };
 
   const nextImage = (e) => {
@@ -72,6 +79,7 @@ export default function ProjectsSection() {
     const newIndex = (currentIndex + 1) % designs.length;
     setCurrentIndex(newIndex);
     setSelectedImage(designs[newIndex]);
+    setDownloadStatus({ loading: false, success: false });
   };
 
   const prevImage = (e) => {
@@ -79,6 +87,42 @@ export default function ProjectsSection() {
     const newIndex = (currentIndex - 1 + designs.length) % designs.length;
     setCurrentIndex(newIndex);
     setSelectedImage(designs[newIndex]);
+    setDownloadStatus({ loading: false, success: false });
+  };
+
+  const downloadImage = async (e) => {
+    e.stopPropagation();
+    
+    if (!selectedImage) return;
+    
+    try {
+      setDownloadStatus({ loading: true, success: false });
+      
+      // Simuler un délai de téléchargement pour l'animation
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Créer un lien de téléchargement
+      const link = document.createElement('a');
+      link.href = selectedImage.src;
+      link.download = `${selectedImage.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setDownloadStatus({ loading: false, success: true });
+      
+      // Réinitialiser le statut après 2 secondes
+      setTimeout(() => {
+        setDownloadStatus({ loading: false, success: false });
+      }, 2000);
+      
+    } catch (error) {
+      console.error('Erreur lors du téléchargement:', error);
+      setDownloadStatus({ loading: false, success: false });
+      
+      // Fallback: ouvrir l'image dans un nouvel onglet
+      window.open(selectedImage.src, '_blank');
+    }
   };
 
   return (
@@ -90,7 +134,7 @@ export default function ProjectsSection() {
       </div>
 
       <div className="max-w-7xl mx-auto" ref={ref}>
-        {/* En-tête avec design amélioré */}
+        {/* En-tête */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -216,20 +260,42 @@ export default function ProjectsSection() {
                     transition={{ duration: 0.4 }}
                   />
                   
-                  {/* Overlay au survol avec icône de zoom */}
+                  {/* Overlay au survol avec icônes d'action */}
                   <motion.div
                     initial={{ opacity: 0 }}
                     whileHover={{ opacity: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute inset-0 bg-black/50 flex items-center justify-center"
+                    className="absolute inset-0 bg-black/50 flex items-center justify-center gap-4"
                   >
                     <motion.div
                       initial={{ scale: 0.5, opacity: 0 }}
-                      whileHover={{ scale: 1, opacity: 1 }}
+                      whileHover={{ scale: 1.1, opacity: 1 }}
                       transition={{ type: "spring", stiffness: 300 }}
-                      className="bg-white/20 backdrop-blur-sm p-3 rounded-full"
+                      className="bg-white/20 backdrop-blur-sm p-3 rounded-full hover:bg-white/30 transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openLightbox(i);
+                      }}
                     >
-                      <ZoomIn className="text-white" size={30} />
+                      <ZoomIn className="text-white" size={24} />
+                    </motion.div>
+                    
+                    <motion.div
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      whileHover={{ scale: 1.1, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 300, delay: 0.1 }}
+                      className="bg-white/20 backdrop-blur-sm p-3 rounded-full hover:bg-white/30 transition-colors"
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        const link = document.createElement('a');
+                        link.href = design.src;
+                        link.download = `${design.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      }}
+                    >
+                      <Download className="text-white" size={24} />
                     </motion.div>
                   </motion.div>
 
@@ -255,7 +321,7 @@ export default function ProjectsSection() {
           </div>
         </motion.div>
 
-        {/* Lightbox avec animations */}
+        {/* Lightbox avec téléchargement */}
         <AnimatePresence>
           {selectedImage && (
             <motion.div
@@ -274,6 +340,8 @@ export default function ProjectsSection() {
                 transition={{ delay: 0.2 }}
                 onClick={closeLightbox}
                 className="absolute top-6 right-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
               >
                 <X size={24} />
               </motion.button>
@@ -286,6 +354,8 @@ export default function ProjectsSection() {
                 transition={{ delay: 0.2 }}
                 onClick={prevImage}
                 className="absolute left-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
               >
                 <ChevronLeft size={24} />
               </motion.button>
@@ -297,11 +367,57 @@ export default function ProjectsSection() {
                 transition={{ delay: 0.2 }}
                 onClick={nextImage}
                 className="absolute right-6 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
               >
                 <ChevronRight size={24} />
               </motion.button>
 
-              {/* Image principale avec animation */}
+              {/* Bouton de téléchargement */}
+              <motion.button
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                transition={{ delay: 0.3 }}
+                onClick={downloadImage}
+                disabled={downloadStatus.loading}
+                className="absolute bottom-24 right-6 z-50 p-4 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full text-white shadow-lg hover:shadow-xl transition-all"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <AnimatePresence mode="wait">
+                  {downloadStatus.loading ? (
+                    <motion.div
+                      key="loading"
+                      initial={{ rotate: 0 }}
+                      animate={{ rotate: 360 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    >
+                      <Download size={24} />
+                    </motion.div>
+                  ) : downloadStatus.success ? (
+                    <motion.div
+                      key="success"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                    >
+                      <Check size={24} />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="download"
+                      initial={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                    >
+                      <Download size={24} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+
+              {/* Image principale */}
               <motion.div
                 key={selectedImage.src}
                 initial={{ opacity: 0, scale: 0.7, y: 20 }}
@@ -323,22 +439,48 @@ export default function ProjectsSection() {
                   layoutId={`image-${currentIndex}`}
                 />
 
-                {/* Informations de l'image */}
+                {/* Informations de l'image avec bouton de téléchargement intégré */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg"
+                  className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 via-black/50 to-transparent text-white rounded-b-lg"
                 >
-                  <h3 className="text-2xl font-bold mb-1">{selectedImage.title}</h3>
-                  <p className="text-sm text-gray-200">{selectedImage.description}</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className="px-3 py-1 bg-purple-500/30 backdrop-blur-sm text-xs font-medium rounded-full">
-                      {selectedImage.category}
-                    </span>
-                    <span className="text-xs text-gray-300">
-                      {currentIndex + 1} / {designs.length}
-                    </span>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-2xl font-bold mb-1">{selectedImage.title}</h3>
+                      <p className="text-sm text-gray-200">{selectedImage.description}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span className="px-3 py-1 bg-purple-500/30 backdrop-blur-sm text-xs font-medium rounded-full">
+                          {selectedImage.category}
+                        </span>
+                        <span className="text-xs text-gray-300">
+                          {currentIndex + 1} / {designs.length}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    {/* Bouton de téléchargement alternatif dans les infos */}
+                    <motion.button
+                      onClick={downloadImage}
+                      disabled={downloadStatus.loading}
+                      className="p-3 bg-white/20 backdrop-blur-sm rounded-full hover:bg-white/30 transition-colors"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      {downloadStatus.loading ? (
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        >
+                          <Download size={20} />
+                        </motion.div>
+                      ) : downloadStatus.success ? (
+                        <Check size={20} />
+                      ) : (
+                        <Download size={20} />
+                      )}
+                    </motion.button>
                   </div>
                 </motion.div>
               </motion.div>
