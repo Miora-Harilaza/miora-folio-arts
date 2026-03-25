@@ -1,7 +1,11 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import axios from "axios";
+
+// Configuration de l'API
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const contactInfo = [
   { icon: Mail, label: "Email", value: "mioramh@gmail.com" },
@@ -12,14 +16,75 @@ const contactInfo = [
 export default function ContactSection() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
-  const [sent, setSent] = useState(false);
+  const [messageStatus, setMessageStatus] = useState<{ type: "success" | "error" | ""; message: string }>({ type: "", message: "" });
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-    setForm({ name: "", email: "", subject: "", message: "" });
+    setLoading(true);
+    setMessageStatus({ type: "", message: "" });
+
+    try {
+      console.log("Envoi des données:", {
+        nom: form.name,
+        email: form.email,
+        subject: form.subject,
+        message: form.message,
+      });
+
+      // Correction: Utilisez l'URL complète avec le port 3000
+      const response = await axios.post(`${API_URL}/contact`, {
+        nom: form.name,
+        email: form.email,
+        subject: form.subject,
+        message: form.message,
+      });
+
+      console.log("Réponse du serveur:", response.data);
+
+      if (response.status === 200 || response.status === 201) {
+        setMessageStatus({ type: "success", message: "Message envoyé avec succès !" });
+        setForm({ name: "", email: "", subject: "", message: "" });
+      }
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        console.error("Détails de l'erreur Axios:", {
+          message: error.message,
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+        });
+        
+        let errorMessage = "Erreur serveur. Veuillez réessayer plus tard.";
+        
+        if (error.code === "ERR_NETWORK") {
+          errorMessage = "Impossible de se connecter au serveur. Vérifiez que le backend est démarré sur le port 3000.";
+        } else if (error.response?.data) {
+          if (typeof error.response.data === 'string') {
+            errorMessage = error.response.data;
+          } else if (error.response.data.error) {
+            errorMessage = error.response.data.error;
+          } else if (error.response.data.message) {
+            errorMessage = error.response.data.message;
+          }
+        }
+        
+        setMessageStatus({ 
+          type: "error", 
+          message: errorMessage
+        });
+      } else {
+        console.error("Erreur inattendue:", error);
+        setMessageStatus({ 
+          type: "error", 
+          message: "Une erreur inattendue est survenue." 
+        });
+      }
+    } finally {
+      setLoading(false);
+      setTimeout(() => setMessageStatus({ type: "", message: "" }), 5000);
+    }
   };
 
   return (
@@ -145,21 +210,25 @@ export default function ContactSection() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
+              disabled={loading}
               className={`flex items-center justify-center gap-2 py-4 rounded-xl font-semibold text-sm transition-all ${
-                sent
+                messageStatus.type === "success"
                   ? "bg-green-500/20 text-green-400 border border-green-500/30"
                   : "bg-primary text-primary-foreground glow-primary hover:opacity-90"
               }`}
             >
-              {sent ? (
-                "✓ Message envoyé avec succès !"
-              ) : (
-                <>
-                  <Send size={16} />
-                  Envoyer le message
-                </>
-              )}
+              {loading
+                ? "Envoi en cours..."
+                : messageStatus.type === "success"
+                ? "✓ Message envoyé avec succès !"
+                : "Envoyer le message"}
             </motion.button>
+            
+            {messageStatus.type === "error" && (
+              <div className="text-red-400 text-sm text-center mt-2 p-3 bg-red-500/10 rounded-lg border border-red-500/20">
+                {messageStatus.message}
+              </div>
+            )}
           </motion.form>
         </div>
       </div>
