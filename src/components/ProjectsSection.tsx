@@ -16,10 +16,22 @@ const websites = [
   },
   {
     title: "Denkey Front",
-    url: "https://denkey-front.vercel.app",
+    url: "https://goldenkey-front.vercel.app",
     description: "Application web moderne et responsive",
     category: "Application"
   },
+    {
+    title: "stk antsomafi",
+    url: "stk-antsomafi-dev.vercel.app",
+    description: "Application web moderne et responsive",
+    category: "Application"
+  }, 
+      {
+    title: "Hotel antso",
+    url: "https://antso-hotel-chi.vercel.app/",
+    description: "Application web moderne et responsive",
+    category: "Application"
+  },  
 ];
 
 const designs = [
